@@ -5,12 +5,21 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import {
+  NativeModules,
+  StatusBar,
+  StyleSheet,
+  Text,
+  useColorScheme,
+} from 'react-native';
 import {
   SafeAreaProvider,
+  SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+
+const { BatteryModule } = NativeModules;
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -26,13 +35,18 @@ function App() {
 function AppContent() {
   const safeAreaInsets = useSafeAreaInsets();
 
+  const [batteryLevel, setBatteryLevel] = useState(0);
+  useEffect(() => {
+    BatteryModule.getBatteryLevel().then(level => {
+      console.log('Battery level:', level);
+      setBatteryLevel(level);
+    });
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
+    <SafeAreaView>
+      <Text>Battery Level: {batteryLevel}</Text>
+    </SafeAreaView>
   );
 }
 
